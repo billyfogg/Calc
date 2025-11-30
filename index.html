@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turbo Sizing Estimator</title>
+    <style>
+        /* Basic CSS Styling for Skool Embed */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f9; /* Matches a light theme */
+            color: #333;
+        }
+        .container {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        h3 {
+            color: #007bff;
+            margin-top: 0;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            width: calc(100% - 12px);
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px solid #007bff;
+            border-radius: 4px;
+            background-color: #e9f5ff;
+            text-align: center;
+        }
+        .result p {
+            margin: 5px 0;
+            font-size: 1.1em;
+        }
+        .result strong {
+            font-size: 1.3em;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>🚀 Turbo Sizing Estimator</h3>
+        <p>Estimate the Airflow (CFM) required to meet your power goal.</p>
+        
+        <div class="input-group">
+            <label for="targetHP">Target Horsepower (HP) at Crank:</label>
+            <input type="number" id="targetHP" value="400" min="50">
+        </div>
+        
+        <div class="input-group">
+            <label for="afr">Air/Fuel Ratio (AFR):</label>
+            <input type="number" id="afr" value="12.5" step="0.1" min="10" max="18">
+            <small>Typical range: 12.0 (richer) to 13.5 (leaner)</small>
+        </div>
+        
+        <button onclick="calculateCFM()">Calculate Airflow</button>
+        
+        <div class="result" id="resultContainer" style="display:none;">
+            <p>Required Airflow:</p>
+            <p><strong><span id="cfmResult"></span> CFM</strong></p>
+            <p class="small-text">Use this CFM value to select the compressor wheel on a turbo map.</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateCFM() {
+            const HP = parseFloat(document.getElementById('targetHP').value);
+            const AFR = parseFloat(document.getElementById('afr').value);
+            
+            if (isNaN(HP) || isNaN(AFR) || HP <= 0 || AFR <= 0) {
+                alert("Please enter valid positive numbers for Target HP and AFR.");
+                return;
+            }
+
+            // Calculation Constants:
+            // 1. Air Required to Make 1 HP (Standard): ~1.5 lbs/min of air per 100 HP. 
+            //    A common conversion factor is 10.47 lbs/min of air per 100 HP, which is simpler but less precise.
+            //    The formula we'll use is based on the specific fuel consumption (BSFC).
+            
+            // Assume Brake Specific Fuel Consumption (BSFC) for turbocharged gasoline: ~0.55 lb/hp/hr
+            const BSFC = 0.55; 
+            
+            // Air Mass Flow Rate (lbs/min):
+            // Mass Flow = (HP * BSFC * AFR) / 60 min
+            const massFlow_lbsPerMin = (HP * BSFC * AFR) / 60;
+            
+            // Convert Mass Flow (lbs/min) to Volume Flow (CFM):
+            // Use the density of air at standard conditions (0.0763 lb/ft³ at 68°F and sea level)
+            // Volume Flow (CFM) = Mass Flow (lbs/min) / Air Density (lbs/ft³)
+            const airDensity_lbsPerFt3 = 0.0763; 
+            
+            const CFM = massFlow_lbsPerMin / airDensity_lbsPerFt3;
+            
+            // Display Results
+            document.getElementById('cfmResult').innerText = CFM.toFixed(1);
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
